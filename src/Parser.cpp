@@ -101,12 +101,16 @@ Statement* Parser::parseLet(TokenStream& tokens,
   auto expr = parseExpression(tokens);
 
   // TODO: create a corresponding stmt and return it.
+  auto stmt = new Let_Statement {originLine, varName, expr};
+  return stmt;
 }
 
 Statement* Parser::parsePrint(TokenStream& tokens,
                               const std::string& originLine) const {
   auto expr = parseExpression(tokens);
   // TODO: create a corresponding stmt and return it.
+  auto stmt = new Print_Statement {originLine, expr};
+  return stmt;
 }
 
 Statement* Parser::parseInput(TokenStream& tokens,
@@ -122,6 +126,8 @@ Statement* Parser::parseInput(TokenStream& tokens,
 
   std::string varName = varToken->text;
   // TODO: create a corresponding stmt and return it.
+  auto stmt = new Input_Statement {originLine, varName};
+  return stmt;
 }
 
 Statement* Parser::parseGoto(TokenStream& tokens,
@@ -137,6 +143,9 @@ Statement* Parser::parseGoto(TokenStream& tokens,
 
   int targetLine = parseLiteral(lineToken);
   // TODO: create a corresponding stmt and return it.
+  auto target = new ConstExpression {targetLine};
+  auto stmt = new GoTo_Statement {originLine, target};
+  return stmt;
 }
 
 Statement* Parser::parseIf(TokenStream& tokens,
@@ -186,6 +195,10 @@ Statement* Parser::parseIf(TokenStream& tokens,
   int targetLine = parseLiteral(lineToken);
 
   // TODO: create a corresponding stmt and return it.
+  auto target = new ConstExpression {targetLine};
+  auto judge = new CompoundExpression{leftExpr,op,rightExpr};
+  auto stmt = new If_Statement {originLine, judge, target};
+  return stmt;
 }
 
 Statement* Parser::parseRem(TokenStream& tokens,
@@ -195,11 +208,15 @@ Statement* Parser::parseRem(TokenStream& tokens,
     throw BasicError("SYNTAX ERROR");
   }
   // TODO: create a corresponding stmt and return it.
+  auto stmt = new Rem_Statement{originLine};
+  return stmt;
 }
 
 Statement* Parser::parseEnd(TokenStream& tokens,
                             const std::string& originLine) const {
   // TODO: create a corresponding stmt and return it.
+  auto stmt = new End_Statement {originLine};
+  return stmt;
 }
 
 Expression* Parser::parseExpression(TokenStream& tokens) const {
