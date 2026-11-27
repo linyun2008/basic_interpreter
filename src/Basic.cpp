@@ -42,10 +42,20 @@ int main() {
         if (stmt == nullptr) {
           program.removeStmt(number.value());
         }else {
-          program.addStmt(number.value(),stmt);
+          try {
+            program.addStmt(number.value(),stmt);
+          }catch (const BasicError& e) {
+            delete stmt;
+            throw;
+          }
         }
       }else {
-        program.execute(stmt);
+        try {
+          program.execute(stmt);
+        }catch (const BasicError& e) {
+          delete stmt;
+          throw;
+        }
         delete stmt;
       }
     } catch (const BasicError& e) {

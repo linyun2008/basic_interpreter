@@ -38,10 +38,19 @@ Print_Statement::~Print_Statement() {
 
 Input_Statement::Input_Statement(std::string source, std::string variable) : Statement(std::move(source)), variable(std::move(variable)) {}
 void Input_Statement::execute(VarState& state, Program& program) const {
-  int value;
-  std::cout << "?" << std::endl;
-  std::cin >> value;
-  state.setValue(variable, value);
+  while (true) {
+    std::cout << " ? ";
+    std::string line;
+    std::getline(std::cin, line);
+    if (!line.empty() && line.back() == '\n') line.pop_back();
+    std::istringstream ss(line);
+    int value;
+    if ((ss >> value)&&ss.eof()) {
+      state.setValue(variable, value);
+      return;
+    }
+    std::cout << "INVALID NUMBER" << std::endl;
+  }
 }
 
 End_Statement::End_Statement(std::string source) : Statement(std::move(source)) {}

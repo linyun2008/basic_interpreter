@@ -39,6 +39,12 @@ int CompoundExpression::evaluate(const VarState& state) const {
         throw BasicError("DIVIDE BY ZERO");
       }
       return lhs / rhs;
+    case '<':
+      return (lhs < rhs) ? 1 : 0;
+    case '>':
+      return (lhs > rhs) ? 1 : 0;
+    case '=':
+      return (lhs == rhs) ? 1 : 0;
     default:
       throw BasicError("UNSUPPORTED OPERATOR");
   }
