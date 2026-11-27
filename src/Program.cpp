@@ -1,6 +1,9 @@
 // TODO: Imply interfaces declared in the Program.hpp.
 #include "Program.hpp"
+
 #include <iostream>
+
+#include "utils/Error.hpp"
 Program::Program() : programCounter_(0), programEnd_(0) {}
 
 void Program::addStmt(int line, Statement* stmt) {
@@ -18,11 +21,10 @@ void Program::run() {
     if (stmt == nullptr) {
       return;
     }
-    this->execute(const_cast<Statement*>(stmt));
     int next = recorder_.nextLine(programCounter_);
-    if (next != -1) {
-      programCounter_ = next;
-    }else {
+    programCounter_ = next;
+    this->execute(const_cast<Statement*>(stmt));
+    if (programCounter_ == next && next == -1) {
       programEnd_ = true;
     }
   }
@@ -39,6 +41,7 @@ void Program::list()const {
 
 void Program::clear() {
   recorder_.clear();
+  vars_.clear();
 }
 
 int Program::getPC() const noexcept {
@@ -46,6 +49,9 @@ int Program::getPC() const noexcept {
 }
 
 void Program::changePC(int newPC) {
+  if (!recorder_.hasLine(newPC)) {
+    throw BasicError("LINE NUMBER ERROR");
+  }
   programCounter_ = newPC;
 }
 
@@ -54,8 +60,6 @@ void Program::programEnd() {
 }
 
 void Program::resetAfterRun() noexcept {
-  programCounter_ = 0;
+  programCounter_ = recorder_.nextLine(0);
   programEnd_ = false;
-  vars_.clear();
-  recorder_.clear();
 }

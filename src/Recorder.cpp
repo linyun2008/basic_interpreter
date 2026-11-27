@@ -3,6 +3,10 @@
 #include <iostream>
 #include <map>
 void Recorder::add(int line,Statement* stmt) {
+  auto it = stmt_pool.find(line);
+  if (it != stmt_pool.end()) {
+    delete it->second;
+  }
   stmt_pool[line] = stmt;
 }
 
