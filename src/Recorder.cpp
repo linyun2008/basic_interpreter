@@ -49,3 +49,7 @@ int Recorder::nextLine(int line) const noexcept {
   }
   return -1;
 }
+
+Recorder::~Recorder() {
+  clear();
+}

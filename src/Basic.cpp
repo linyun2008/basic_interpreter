@@ -20,6 +20,34 @@ int main() {
     }
     try {
       // TODO: The main function.
+      // TODO: The main function.
+      auto token = lexer.tokenize(line);
+      if (token.peek()->type == TokenType::RUN) {
+        program.run();
+        continue;
+      }else if (token.peek()->type == TokenType::LIST) {
+        program.list();
+        continue;
+      }else if (token.peek()->type == TokenType::CLEAR) {
+        program.clear();
+        continue;
+      }else if (token.peek()->type == TokenType::QUIT) {
+        program.programEnd();
+        return 0;
+      }
+      auto parse = parser.parseLine(token,line);
+      auto number = parse.getLine();
+      auto stmt = parse.fetchStatement();
+      if (number.has_value()) {
+        if (stmt == nullptr) {
+          program.removeStmt(number.value());
+        }else {
+          program.addStmt(number.value(),stmt);
+        }
+      }else {
+        program.execute(stmt);
+        delete stmt;
+      }
     } catch (const BasicError& e) {
       std::cout << e.message() << "\n";
     }

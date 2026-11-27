@@ -65,3 +65,7 @@ void If_Statement::execute(VarState& state, Program& program) const {
     program.changePC(targetline);
   }
 }
+If_Statement::~If_Statement() {
+  delete judge;
+  delete line;
+}
