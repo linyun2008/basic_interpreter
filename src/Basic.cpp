@@ -42,21 +42,10 @@ int main() {
         if (stmt == nullptr) {
           program.removeStmt(number.value());
         }else {
-          try {
-            program.addStmt(number.value(),stmt);
-          }catch (const BasicError& e) {
-            delete stmt;
-            throw;
-          }
+          program.addStmt(number.value(),std::move(stmt));
         }
       }else {
-        try {
-          program.execute(stmt);
-        }catch (const BasicError& e) {
-          delete stmt;
-          throw;
-        }
-        delete stmt;
+        program.execute(stmt.get());
       }
     } catch (const BasicError& e) {
       std::cout << e.message() << "\n";

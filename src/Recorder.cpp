@@ -2,26 +2,18 @@
 #include "Recorder.hpp"
 #include <iostream>
 #include <map>
-void Recorder::add(int line,Statement* stmt) {
-  auto it = stmt_pool.find(line);
-  if (it != stmt_pool.end()) {
-    delete it->second;
-  }
-  stmt_pool[line] = stmt;
+void Recorder::add(int line,std::unique_ptr<Statement> stmt) {
+  stmt_pool[line] = std::move(stmt);
 }
 
 void Recorder::remove(int line) {
-  auto it = stmt_pool.find(line);
-  if (it != stmt_pool.end()) {
-    delete it->second;
-    stmt_pool.erase(it);
-  }
+  stmt_pool.erase(line);
 }
 
 const Statement* Recorder::get(int line) const noexcept {
   auto it = stmt_pool.find(line);
   if (it != stmt_pool.end()) {
-    return it->second;
+    return it->second.get();
   }else {
     return nullptr;
   }
@@ -33,9 +25,6 @@ bool Recorder::hasLine(int line) const noexcept {
 }
 
 void Recorder::clear() noexcept {
-  for (auto it = stmt_pool.begin(); it != stmt_pool.end(); ++it) {
-    delete it->second;
-  }
   stmt_pool.clear();
 }
 

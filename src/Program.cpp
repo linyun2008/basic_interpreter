@@ -6,8 +6,8 @@
 #include "utils/Error.hpp"
 Program::Program() : programCounter_(0), programEnd_(0) {}
 
-void Program::addStmt(int line, Statement* stmt) {
-  recorder_.add(line, stmt);
+void Program::addStmt(int line, std::unique_ptr<Statement> stmt) {
+  recorder_.add(line, std::move(stmt));
 }
 
 void Program::removeStmt(int line) {

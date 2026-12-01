@@ -9,22 +9,31 @@
 #include "Statement.hpp"
 #include "utils/Error.hpp"
 
-ParsedLine::ParsedLine() { statement_ = nullptr; }
+ParsedLine::ParsedLine() = default;
 
-ParsedLine::~ParsedLine() { delete statement_; }
+ParsedLine::~ParsedLine() = default;
+
+ParsedLine::ParsedLine(ParsedLine&& x) {
+  line_number_ = std::move(x.line_number_);
+  statement_ = std::move(x.statement_);
+}
+
+ParsedLine& ParsedLine::operator=(ParsedLine&& x) {
+  line_number_ = std::move(x.line_number_);
+  statement_ = std::move(x.statement_);
+  return *this;
+}
 
 void ParsedLine::setLine(int line) { line_number_.emplace(line); }
 
 std::optional<int> ParsedLine::getLine() { return line_number_; }
 
-void ParsedLine::setStatement(Statement* stmt) { statement_ = stmt; }
+void ParsedLine::setStatement(std::unique_ptr<Statement> stmt) { statement_ = std::move(stmt); }
 
-Statement* ParsedLine::getStatement() const { return statement_; }
+Statement* ParsedLine::getStatement() const { return statement_.get(); }
 
-Statement* ParsedLine::fetchStatement() {
-  Statement* temp = statement_;
-  statement_ = nullptr;
-  return temp;
+std::unique_ptr<Statement> ParsedLine::fetchStatement() {
+  return std::move(statement_);
 }
 
 ParsedLine Parser::parseLine(TokenStream& tokens,
@@ -50,7 +59,7 @@ ParsedLine Parser::parseLine(TokenStream& tokens,
   return result;
 }
 
-Statement* Parser::parseStatement(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parseStatement(TokenStream& tokens,
                                   const std::string& originLine) const {
   if (tokens.empty()) {
     throw BasicError("SYNTAX ERROR");
@@ -85,7 +94,7 @@ Statement* Parser::parseStatement(TokenStream& tokens,
   }
 }
 
-Statement* Parser::parseLet(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parseLet(TokenStream& tokens,
                             const std::string& originLine) const {
   if (tokens.empty()) {
     throw BasicError("SYNTAX ERROR");
@@ -105,19 +114,17 @@ Statement* Parser::parseLet(TokenStream& tokens,
   auto expr = parseExpression(tokens);
 
   // TODO: create a corresponding stmt and return it.
-  auto stmt = new Let_Statement {originLine, varName, expr};
-  return stmt;
+  return std::make_unique<Let_Statement>(originLine, varName, std::move(expr));
 }
 
-Statement* Parser::parsePrint(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parsePrint(TokenStream& tokens,
                               const std::string& originLine) const {
   auto expr = parseExpression(tokens);
   // TODO: create a corresponding stmt and return it.
-  auto stmt = new Print_Statement {originLine, expr};
-  return stmt;
+  return std::make_unique<Print_Statement>(originLine, std::move(expr));
 }
 
-Statement* Parser::parseInput(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parseInput(TokenStream& tokens,
                               const std::string& originLine) const {
   if (tokens.empty()) {
     throw BasicError("SYNTAX ERROR");
@@ -130,11 +137,10 @@ Statement* Parser::parseInput(TokenStream& tokens,
 
   std::string varName = varToken->text;
   // TODO: create a corresponding stmt and return it.
-  auto stmt = new Input_Statement {originLine, varName};
-  return stmt;
+  return std::make_unique<Input_Statement>(originLine, varName);
 }
 
-Statement* Parser::parseGoto(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parseGoto(TokenStream& tokens,
                              const std::string& originLine) const {
   if (tokens.empty()) {
     throw BasicError("SYNTAX ERROR");
@@ -147,12 +153,11 @@ Statement* Parser::parseGoto(TokenStream& tokens,
 
   int targetLine = parseLiteral(lineToken);
   // TODO: create a corresponding stmt and return it.
-  auto target = new ConstExpression {targetLine};
-  auto stmt = new GoTo_Statement {originLine, target};
-  return stmt;
+  std::unique_ptr<ConstExpression> target (new ConstExpression {targetLine});
+  return std::make_unique<GoTo_Statement>(originLine, std::move(target));
 }
 
-Statement* Parser::parseIf(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parseIf(TokenStream& tokens,
                            const std::string& originLine) const {
   // 解析左表达式
   auto leftExpr = parseExpression(tokens);
@@ -199,53 +204,48 @@ Statement* Parser::parseIf(TokenStream& tokens,
   int targetLine = parseLiteral(lineToken);
 
   // TODO: create a corresponding stmt and return it.
-  auto target = new ConstExpression {targetLine};
-  auto judge = new CompoundExpression{leftExpr,op,rightExpr};
-  auto stmt = new If_Statement {originLine, judge, target};
-  return stmt;
+  std::unique_ptr<ConstExpression> target (new ConstExpression {targetLine});
+  std::unique_ptr<CompoundExpression> judge (new CompoundExpression{std::move(leftExpr),op,std::move(rightExpr)});
+  return std::make_unique<If_Statement>(originLine, std::move(judge), std::move(target));
 }
 
-Statement* Parser::parseRem(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parseRem(TokenStream& tokens,
                             const std::string& originLine) const {
   const Token* remInfo = tokens.get();
   if (!remInfo || remInfo->type != TokenType::REMINFO) {
     throw BasicError("SYNTAX ERROR");
   }
   // TODO: create a corresponding stmt and return it.
-  auto stmt = new Rem_Statement{originLine};
-  return stmt;
+  return std::make_unique<Rem_Statement>(originLine);
 }
 
-Statement* Parser::parseEnd(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parseEnd(TokenStream& tokens,
                             const std::string& originLine) const {
   // TODO: create a corresponding stmt and return it.
-  auto stmt = new End_Statement {originLine};
-  return stmt;
+  return std::make_unique<End_Statement>(originLine);
 }
-Statement* Parser::parseIndent(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parseIndent(TokenStream& tokens,
                                const std::string& originLine) const {
   if (!tokens.empty()) {
     throw BasicError("SYNTAX ERROR");
   }
-  auto stmt = new Indent_Statement {originLine};
-  return stmt;
+  return std::make_unique<Indent_Statement>(originLine);
 }
 
-Statement* Parser::parseDedent(TokenStream& tokens,
+std::unique_ptr<Statement> Parser::parseDedent(TokenStream& tokens,
                                const std::string& originLine) const {
   if (!tokens.empty()) {
     throw BasicError("SYNTAX ERROR");
   }
-  auto stmt = new Dedent_Statement {originLine};
-  return stmt;
+  return std::make_unique<Dedent_Statement>(originLine);
 }
-Expression* Parser::parseExpression(TokenStream& tokens) const {
+std::unique_ptr<Expression> Parser::parseExpression(TokenStream& tokens) const {
   return parseExpression(tokens, 0);
 }
 
-Expression* Parser::parseExpression(TokenStream& tokens, int precedence) const {
+std::unique_ptr<Expression> Parser::parseExpression(TokenStream& tokens, int precedence) const {
   // 解析左操作数
-  Expression* left;
+  std::unique_ptr<Expression> left;
 
   if (tokens.empty()) {
     throw BasicError("SYNTAX ERROR");
@@ -258,9 +258,11 @@ Expression* Parser::parseExpression(TokenStream& tokens, int precedence) const {
 
   if (token->type == TokenType::NUMBER) {
     int value = parseLiteral(token);
-    left = new ConstExpression(value);
+    std::unique_ptr<Expression> bridge (new ConstExpression(value));
+    left = std::move(bridge);
   } else if (token->type == TokenType::IDENTIFIER) {
-    left = new VariableExpression(token->text);
+    std::unique_ptr<Expression> bridge (new VariableExpression(token->text));
+    left = std::move(bridge);
   } else if (token->type == TokenType::LEFT_PAREN) {
     ++leftParentCount;
     left = parseExpression(tokens, 0);
@@ -316,7 +318,8 @@ Expression* Parser::parseExpression(TokenStream& tokens, int precedence) const {
 
     // 解析右操作数，使用更高的优先级
     auto right = parseExpression(tokens, opPrecedence + 1);
-    left = new CompoundExpression(left, op, right);
+    std::unique_ptr<Expression> bridge (new CompoundExpression(std::move(left), op, std::move(right)));
+    left = std::move(bridge);
   }
 
   return left;

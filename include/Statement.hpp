@@ -32,20 +32,18 @@ public:
 class Let_Statement : public Statement {
 private:
   std::string variable;
-  Expression* expression;
+  std::unique_ptr<Expression> expression;
 public:
-  Let_Statement(std::string source, std::string variable, Expression* expression);
+  Let_Statement(std::string source, std::string variable, std::unique_ptr<Expression> expression);
   void execute(VarState& state, Program& program) const override;
-  ~Let_Statement();
 };
 
 class Print_Statement : public Statement {
 private:
-  Expression* expression;
+  std::unique_ptr<Expression> expression;
 public:
-  Print_Statement(std::string source, Expression* expression);
+  Print_Statement(std::string source, std::unique_ptr<Expression> expression);
   void execute(VarState& state, Program& program) const override;
-  ~Print_Statement();
 };
 
 class Input_Statement : public Statement {
@@ -64,21 +62,19 @@ public:
 
 class GoTo_Statement : public Statement {
 private:
-  ConstExpression* line;
+  std::unique_ptr<ConstExpression> line;
 public:
-  GoTo_Statement(std::string source, ConstExpression* line);
+  GoTo_Statement(std::string source, std::unique_ptr<ConstExpression> line);
   void execute(VarState& state, Program& program) const override;
-  ~GoTo_Statement();
 };
 
 class If_Statement : public Statement {
 private:
-  CompoundExpression* judge;
-  ConstExpression* line;
+  std::unique_ptr<CompoundExpression> judge;
+  std::unique_ptr<ConstExpression> line;
 public:
-  If_Statement(std::string source, CompoundExpression* judge, ConstExpression* line);
+  If_Statement(std::string source, std::unique_ptr<CompoundExpression> judge, std::unique_ptr<ConstExpression> line);
   void execute(VarState& state, Program& program) const override;
-  ~If_Statement();
 };
 
 class Indent_Statement : public Statement {

@@ -11,7 +11,7 @@ class Program {
  public:
   Program();
 
-  void addStmt(int line, Statement* stmt);
+  void addStmt(int line, std::unique_ptr<Statement> stmt);
   void removeStmt(int line);
 
   void run();

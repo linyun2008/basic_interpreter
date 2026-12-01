@@ -17,23 +17,17 @@ const std::string& Statement::text() const noexcept { return source_; }
 Rem_Statement::Rem_Statement(std::string source) : Statement(std::move(source)) {}
 void Rem_Statement::execute(VarState& state, Program& program) const {}
 
-Let_Statement::Let_Statement(std::string source, std::string variable, Expression* expression) : Statement(std::move(source)), variable(std::move(variable)), expression(expression) {}
+Let_Statement::Let_Statement(std::string source, std::string variable, std::unique_ptr<Expression> expression) : Statement(std::move(source)), variable(std::move(variable)), expression(std::move(expression)) {}
 void Let_Statement::execute(VarState& state, Program& program) const {
   int value = expression->evaluate(state);
   state.setValue(variable, value);
 }
-Let_Statement::~Let_Statement() {
-  delete expression;
-}
 
 
-Print_Statement::Print_Statement(std::string source, Expression* expression) : Statement(std::move(source)), expression(expression) {}
+Print_Statement::Print_Statement(std::string source, std::unique_ptr<Expression> expression) : Statement(std::move(source)), expression(std::move(expression)) {}
 void Print_Statement::execute(VarState& state, Program& program) const {
   int value = expression->evaluate(state);
   std::cout << value << std::endl;
-}
-Print_Statement::~Print_Statement() {
-  delete expression;
 }
 
 Input_Statement::Input_Statement(std::string source, std::string variable) : Statement(std::move(source)), variable(std::move(variable)) {}
@@ -58,25 +52,18 @@ void End_Statement::execute(VarState& state, Program& program) const {
   program.programEnd();
 }
 
-GoTo_Statement::GoTo_Statement(std::string source, ConstExpression* line) : Statement(std::move(source)), line(line) {}
+GoTo_Statement::GoTo_Statement(std::string source, std::unique_ptr<ConstExpression> line) : Statement(std::move(source)), line(std::move(line)) {}
 void GoTo_Statement::execute(VarState& state, Program& program) const {
   int targetline = line->evaluate(state);
   program.changePC(targetline);
 }
-GoTo_Statement::~GoTo_Statement() {
-  delete line;
-}
 
-If_Statement::If_Statement(std::string source, CompoundExpression* judge, ConstExpression* line) : Statement(std::move(source)),judge(judge), line(line) {}
+If_Statement::If_Statement(std::string source, std::unique_ptr<CompoundExpression> judge, std::unique_ptr<ConstExpression> line) : Statement(std::move(source)),judge(std::move(judge)), line(std::move(line)) {}
 void If_Statement::execute(VarState& state, Program& program) const {
   if (judge->evaluate(state)) {
     int targetline = line->evaluate(state);
     program.changePC(targetline);
   }
-}
-If_Statement::~If_Statement() {
-  delete judge;
-  delete line;
 }
 
 Indent_Statement::Indent_Statement(std::string source) : Statement(std::move(source)) {}
