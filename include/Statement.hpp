@@ -80,3 +80,15 @@ public:
   void execute(VarState& state, Program& program) const override;
   ~If_Statement();
 };
+
+class Indent_Statement : public Statement {
+public:
+  Indent_Statement(std::string source);
+  void execute(VarState& state, Program& program) const override;
+};
+
+class Dedent_Statement : public Statement {
+public:
+  Dedent_Statement(std::string source);
+  void execute(VarState& state, Program& program) const override;
+};

@@ -78,3 +78,13 @@ If_Statement::~If_Statement() {
   delete judge;
   delete line;
 }
+
+Indent_Statement::Indent_Statement(std::string source) : Statement(std::move(source)) {}
+void Indent_Statement::execute(VarState& state, Program& program) const {
+  state.indent();
+}
+
+Dedent_Statement::Dedent_Statement(std::string source) : Statement(std::move(source)) {}
+void Dedent_Statement::execute(VarState& state, Program& program) const {
+  state.dedent();
+}

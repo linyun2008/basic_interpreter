@@ -34,7 +34,9 @@ enum class TokenType {
   RIGHT_PAREN,
   COMMA,
   // Reserved placeholder
-  UNKNOWN
+  UNKNOWN,
+  INDENT,
+  DEDENT
 };
 
 struct Token {
